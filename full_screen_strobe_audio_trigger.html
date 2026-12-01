@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>eluclwcm</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@800;900&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000000;
+            color: #FFFFFF;
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 1.5s ease-in-out;
+        }
+
+        /* Crisp full-viewport display typography */
+        .fullscreen-text {
+            font-size: clamp(3.5rem, 16vw, 22rem);
+            line-height: 1;
+            letter-spacing: -0.04em;
+            word-break: break-word;
+            text-align: center;
+        }
+    </style>
+</head>
+<body id="screen" class="bg-black text-white w-screen h-screen flex items-center justify-center cursor-pointer">
+
+    <!-- Hidden Audio Player -->
+    <audio id="audio-player" preload="auto"></audio>
+
+    <!-- Full-Screen Centered Message -->
+    <main class="w-full h-full flex items-center justify-center px-4">
+        <h1 id="message-display" class="fullscreen-text font-black text-white">
+            eluclwcm
+        </h1>
+    </main>
+
+    <script>
+        /**
+         * =====================================================================
+         * EASY CONFIGURATION
+         * Edit these variables to customize your text, delay, audio, or speed.
+         * =====================================================================
+         */
+        const MESSAGE_TEXT = "eluclwcm";     // Text shown on the initial black screen
+        const DELAY_MS = 2000;               // Delay before transition & audio start (2000ms = 2 seconds)
+        const AUDIO_SRC = "1.mp3";           // Audio file path (must be in the same folder)
+        const TRANSITION_INTERVAL_MS = 1600; // Time per color step (1.6 seconds, well below 1 Hz)
+        const COLOR_SEQUENCE = ["#FF0000", "#000000", "#FFFFFF"]; // Red, black, and white
+        const LOOP_AUDIO = true;             // Set to false if you only want 1.mp3 to play once
+
+        /**
+         * =====================================================================
+         * SEQUENCE & COLOR TRANSITION CONTROLLER
+         * =====================================================================
+         */
+        (function () {
+            const screen = document.getElementById("screen");
+            const messageDisplay = document.getElementById("message-display");
+            const audioPlayer = document.getElementById("audio-player");
+
+            let delayTimer = null;
+            let colorTimer = null;
+            let isTransitioning = false;
+            let colorIndex = 0;
+            let audioStarted = false;
+
+            // Apply initial configuration
+            document.title = MESSAGE_TEXT;
+            messageDisplay.textContent = MESSAGE_TEXT;
+            audioPlayer.src = AUDIO_SRC;
+            audioPlayer.loop = LOOP_AUDIO;
+
+            // Attempt to play audio (browsers allow this immediately if user interacted,
+            // or automatically if autoplay policies permit)
+            function playAudio() {
+                if (audioStarted) return;
+                audioPlayer.play().then(() => {
+                    audioStarted = true;
+                }).catch(() => {
+                    // Browser blocked unmuted autoplay before user interaction;
+                    // clicking/tapping anywhere on the screen will unlock and start it.
+                });
+            }
+
+            // Begin the smooth full-screen color transition and audio playback
+            function triggerSequenceAndAudio() {
+                if (isTransitioning) return;
+                isTransitioning = true;
+
+                // Hide the text cleanly
+                messageDisplay.style.display = "none";
+
+                // Start playing 1.mp3
+                playAudio();
+
+                // Set initial color in sequence immediately and cycle slowly
+                screen.style.backgroundColor = COLOR_SEQUENCE[colorIndex];
+                colorIndex = (colorIndex + 1) % COLOR_SEQUENCE.length;
+
+                colorTimer = setInterval(() => {
+                    screen.style.backgroundColor = COLOR_SEQUENCE[colorIndex];
+                    colorIndex = (colorIndex + 1) % COLOR_SEQUENCE.length;
+                }, TRANSITION_INTERVAL_MS);
+            }
+
+            // Start or reset the 2-second countdown
+            function startCountdown() {
+                clearTimeout(delayTimer);
+                clearInterval(colorTimer);
+                isTransitioning = false;
+                colorIndex = 0;
+
+                // Reset to pure black screen with white text
+                screen.style.backgroundColor = "#000000";
+                messageDisplay.style.display = "block";
+
+                delayTimer = setTimeout(triggerSequenceAndAudio, DELAY_MS);
+            }
+
+            // Clicking/tapping anywhere unlocks browser audio and starts/resets the 2s sequence
+            screen.addEventListener("click", () => {
+                if (isTransitioning) {
+                    // If already active and audio was blocked on initial load, ensure audio plays
+                    playAudio();
+                } else {
+                    // Unlock audio context on user gesture by priming playback, then restart 2s timer
+                    audioPlayer.load();
+                    startCountdown();
+                }
+            });
+
+            // Automatically start the 2-second countdown when the page loads
+            window.addEventListener("load", startCountdown);
+        })();
+    </script>
+</body>
+</html>
