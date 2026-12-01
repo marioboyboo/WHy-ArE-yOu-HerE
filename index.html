@@ -22,12 +22,12 @@
             overflow: hidden;
             user-select: none;
             -webkit-tap-highlight-color: transparent;
-            transition: background-color 1.5s ease-in-out;
+            transition: background-color 0.1s ease-in-out;
         }
 
         /* Crisp full-viewport display typography */
         .fullscreen-text {
-            font-size: clamp(3.5rem, 16vw, 22rem);
+            font-size: clamp(2.5rem, 10vw, 15rem);
             line-height: 1;
             letter-spacing: -0.04em;
             word-break: break-word;
@@ -57,7 +57,7 @@
         const MESSAGE_TEXT = "WHy ArE yUo HeRE, You'eR nOt SuPPoSeD tO bE HeRE!!!!!!";     // Text shown on the initial black screen
         const DELAY_MS = 2000;               // Delay before transition & audio start (2000ms = 2 seconds)
         const AUDIO_SRC = "1.mp3";           // Audio file path (must be in the same folder)
-        const TRANSITION_INTERVAL_MS = 10000; // Time per color step (1.6 seconds, well below 1 Hz)
+        const TRANSITION_INTERVAL_MS = 10; // Time per color step (1.6 seconds, well below 1 Hz)
         const COLOR_SEQUENCE = ["#FF0000", "#000000", "#FFFFFF"]; // Red, black, and white
         const LOOP_AUDIO = false;             // Set to false if you only want 1.mp3 to play once
 
