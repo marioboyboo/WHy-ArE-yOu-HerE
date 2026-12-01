@@ -37,8 +37,8 @@
 </head>
 <body id="screen" class="bg-black text-red w-screen h-screen flex items-center justify-center cursor-pointer">
 
-    <!-- Hidden Audio Player -->
-    <audio id="audio-player" preload="auto"></audio>
+    <!-- Hidden Audio Player; set src here so preload can begin during HTML parsing -->
+    <audio id="audio-player" src="1.mp3" preload="auto"></audio>
 
     <!-- Full-Screen Centered Message -->
     <main class="w-full h-full flex items-center justify-center px-4">
@@ -80,7 +80,7 @@
             // Apply initial configuration
             document.title = MESSAGE_TEXT;
             messageDisplay.textContent = MESSAGE_TEXT;
-            audioPlayer.src = AUDIO_SRC;
+            // The src is set in the HTML so the browser can preload the audio earlier.
             audioPlayer.loop = LOOP_AUDIO;
 
             // Attempt to play audio (browsers allow this immediately if user interacted,
@@ -136,8 +136,7 @@
                     // If already active and audio was blocked on initial load, ensure audio plays
                     playAudio();
                 } else {
-                    // Unlock audio context on user gesture by priming playback, then restart 2s timer
-                    audioPlayer.load();
+                    // User gesture allows playback; the audio is already preloaded where supported.
                     startCountdown();
                 }
             });
