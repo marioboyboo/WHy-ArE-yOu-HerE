@@ -55,7 +55,7 @@
          * =====================================================================
          */
         const MESSAGE_TEXT = "WHy ArE yUo HeRE Did yUo ReaLLy ThINk THat waS a REaL EmAiL AdREsS, You'eR nOt SuPPoSeD tO bE HeRE!!!!!! (tap)";     // Text shown on the initial black screen
-        const DELAY_MS = 2000;               // Delay before transition & audio start (2000ms = 2 seconds)
+        const DELAY_MS = 1000;               // Delay after a click before transition & audio start (1 second)
         const AUDIO_SRC = "1.mp3";           // Audio file path (must be in the same folder)
         const TRANSITION_INTERVAL_MS = 50; // Time per color step (1.6 seconds, well below 1 Hz)
         const COLOR_SEQUENCE = ["#FF0000", "#000000", "#FFFFFF"]; // Red, black, and white
@@ -116,33 +116,29 @@
                 }, TRANSITION_INTERVAL_MS);
             }
 
-            // Start or reset the 2-second countdown
+            // Start or reset the 1-second countdown after a click
             function startCountdown() {
                 clearTimeout(delayTimer);
                 clearInterval(colorTimer);
                 isTransitioning = false;
                 colorIndex = 0;
 
-                // Reset to pure black screen with white text
+                // Reset to pure black screen with the message
                 screen.style.backgroundColor = "#000000";
                 messageDisplay.style.display = "block";
 
                 delayTimer = setTimeout(triggerSequenceAndAudio, DELAY_MS);
             }
 
-            // Clicking/tapping anywhere unlocks browser audio and starts/resets the 2s sequence
+            // Clicking/tapping starts the 1-second countdown and unlocks browser audio
             screen.addEventListener("click", () => {
                 if (isTransitioning) {
-                    // If already active and audio was blocked on initial load, ensure audio plays
+                    // If already active and audio was blocked, ensure audio plays
                     playAudio();
                 } else {
-                    // User gesture allows playback; the audio is already preloaded where supported.
                     startCountdown();
                 }
             });
-
-            // Automatically start the 2-second countdown when the page loads
-            window.addEventListener("load", startCountdown);
         })();
     </script>
 </body>
